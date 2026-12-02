@@ -21,6 +21,8 @@
 #include "main.h"
 #include "app_lorawan.h"
 
+#define SENSOR_TEST_MODE 1	//if 1, then main loop does sensor testing, no lorawan stuff yet
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
@@ -63,42 +65,52 @@ void SystemClock_Config(void);
   */
 int main(void)
 {
-  /* USER CODE BEGIN 1 */
+    HAL_Init();
 
-  /* USER CODE END 1 */
+    //test of the hal delay working, use a break point
+    uint32_t tick = HAL_GetTick();
+    HAL_Delay(100);
+    volatile uint32_t elapsed = HAL_GetTick() - tick;
 
-  /* MCU Configuration--------------------------------------------------------*/
+    SystemClock_Config();
 
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+#if SENSOR_TEST_MODE
 
-  /* USER CODE BEGIN Init */
+    // Enable GPIOB clock
+    __HAL_RCC_GPIOB_CLK_ENABLE();
 
-  /* USER CODE END Init */
+    // Configure PB10 as output
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-  /* Configure the system clock */
-  SystemClock_Config();
+    GPIO_InitStruct.Pin = GPIO_PIN_10;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
 
-  /* USER CODE BEGIN SysInit */
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /* USER CODE END SysInit */
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_10, GPIO_PIN_RESET);
 
-  /* Initialize all configured peripherals */
-  MX_LoRaWAN_Init();
-  /* USER CODE BEGIN 2 */
+    while (1)
+    {
+    	HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_10);
+    	for (volatile uint32_t i = 0; i < 1000000; i++)
+    	    {
+    	        __NOP();
+    	    }
 
-  /* USER CODE END 2 */
+    }
 
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
-  while (1)
-  {
-    /* USER CODE END WHILE */
-    MX_LoRaWAN_Process();
+#else
 
-    /* USER CODE BEGIN 3 */
-  }
-  /* USER CODE END 3 */
+    MX_LoRaWAN_Init();
+
+    while (1)
+    {
+        MX_LoRaWAN_Process();
+    }
+
+#endif
 }
 
 /**
