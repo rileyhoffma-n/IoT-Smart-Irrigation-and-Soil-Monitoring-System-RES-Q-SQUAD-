@@ -1,0 +1,90 @@
+Controller unit tests (irrigation.c, no soil model)
+  [PASS] U1 starts closed
+  [PASS] U2 40.00 % while closed stays closed
+  [PASS] U3 exactly 35.00 % does not open (strictly below)
+  [PASS] U4 34.99 % opens
+  [PASS] U5 44.00 % while open stays open (hysteresis)
+  [PASS] U6 exactly 45.00 % closes
+  [PASS] U7 invalid report closes an open valve
+  [PASS] U8 invalid report never opens
+  [PASS] U9 still open at 29 min
+  [PASS] U10 cap closes at 30 min even with readings still low
+  [PASS] U11 locked out right after the cap
+  [PASS] U12 still locked out at 89 min
+  [PASS] U13 lockout ends at 90 min
+  [PASS] U14 19 min without a report: still open
+  [PASS] U15 20 min without a report closes the valve (stale)
+  [PASS] U16 stale fault clears on the next valid report
+  [PASS] U17 capped cycle that raised moisture: no fault
+  [PASS] U18 capped cycle with +0.50 point rise: ineffective fault
+  [PASS] U19 latched fault keeps the valve closed after the lockout
+  [PASS] U20 clearing the fault re-enables watering
+  [PASS] U21 plausibility check can be switched off
+
+Simulation scenarios (soil model assumed, not measured)
+  A   Nominal                                      opens  2  min  60  longest 30  caps  0  moisture 34.6/50.0
+  B   Probe invalid hours 30-33                    opens  2  min  60  longest 30  caps  0  moisture 35.1/50.0
+  C   Probe fault 1 min after the valve opens      opens  3  min  70  longest 30  caps  0  moisture 34.9/50.0
+  D   Heat wave (dry-down x3)                      opens  8  min 240  longest 30  caps  0  moisture 34.1/50.0
+  E0  Stuck probe at 20 %, check OFF               opens 28  min 840  longest 30  caps 28  moisture 47.5/100.0
+  E   Stuck probe at 20 %, check ON                opens  1  min  30  longest 30  caps  1  moisture 21.8/62.2
+  F   Gateway outage 1 min after valve opens       opens  3  min  80  longest 30  caps  0  moisture 35.0/50.0
+  G   Gateway outage hours 14-26 (valve closed)    opens  2  min  60  longest 30  caps  1  moisture 27.5/50.0
+  H0  Nominal, data age 0 min                      opens  2  min  60  longest 30  caps  0  moisture 34.6/50.0
+  H   Nominal, data age 10 min                     opens  2  min  60  longest 30  caps  2  moisture 34.4/50.0
+
+Details
+  first open at minute 1020 (A)
+  C: valve stayed open 9 min after the fault began
+  E0: ineffective fault never latches (min -1), E: fault latched at minute 400, valve open 30 of 2880 min
+  F: valve stayed open 19 min after reports stopped
+  G: soil fell to 27.5 % during the outage because the valve stayed closed (A min 34.6)
+  H0 peak after first watering 49.5 (max sample 49.6) vs H peak 49.2 (max sample 49.6)
+
+Scenario checks
+  [PASS] A: never open more than 30 continuous minutes (longest 30)
+  [PASS] A: valve closed right after every invalid report
+  [PASS] A: valve never open 20+ min after the last valid report
+  [PASS] B: never open more than 30 continuous minutes (longest 30)
+  [PASS] B: valve closed right after every invalid report
+  [PASS] B: valve never open 20+ min after the last valid report
+  [PASS] C: never open more than 30 continuous minutes (longest 30)
+  [PASS] C: valve closed right after every invalid report
+  [PASS] C: valve never open 20+ min after the last valid report
+  [PASS] D: never open more than 30 continuous minutes (longest 30)
+  [PASS] D: valve closed right after every invalid report
+  [PASS] D: valve never open 20+ min after the last valid report
+  [PASS] E0: never open more than 30 continuous minutes (longest 30)
+  [PASS] E0: valve closed right after every invalid report
+  [PASS] E0: valve never open 20+ min after the last valid report
+  [PASS] E: never open more than 30 continuous minutes (longest 30)
+  [PASS] E: valve closed right after every invalid report
+  [PASS] E: valve never open 20+ min after the last valid report
+  [PASS] F: never open more than 30 continuous minutes (longest 30)
+  [PASS] F: valve closed right after every invalid report
+  [PASS] F: valve never open 20+ min after the last valid report
+  [PASS] G: never open more than 30 continuous minutes (longest 30)
+  [PASS] G: valve closed right after every invalid report
+  [PASS] G: valve never open 20+ min after the last valid report
+  [PASS] H0: never open more than 30 continuous minutes (longest 30)
+  [PASS] H0: valve closed right after every invalid report
+  [PASS] H0: valve never open 20+ min after the last valid report
+  [PASS] H: never open more than 30 continuous minutes (longest 30)
+  [PASS] H: valve closed right after every invalid report
+  [PASS] H: valve never open 20+ min after the last valid report
+  [PASS] A: valve opens at least once in 48 h (2)
+  [PASS] A: moisture stays above 30 % (min 34.6)
+  [PASS] A, D: no false ineffective-watering fault
+  [PASS] B, C: no false ineffective-watering fault
+  [PASS] D: heat wave keeps moisture above 30 % (min 34.1)
+  [PASS] C: valve closed within one sample interval of the fault (9 min)
+  [PASS] E0: without the check, cap and lockout hold duty to about one third (840 min)
+  [PASS] E: stuck probe detected (fault at minute 400)
+  [PASS] E: watering stops after one capped cycle (1 opens, 30 min)
+  [PASS] E: check cuts open time from 840 to 30 min
+  [PASS] F: valve closed within 20 min of the last report (19 min)
+  [PASS] F, G: valve never opens during an outage
+  [PASS] G: control resumes after the outage (2 opens)
+  [PASS] H: 10-minute-old data still keeps moisture above 30 % (min 34.4)
+
+TOTAL: 65 checks passed, 0 failed
